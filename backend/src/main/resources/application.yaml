@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: Inventra
+  datasource:
+    # Use environment variables (set by docker-compose or your environment).
+    # Fallback defaults are provided for local development.
+    url: ${JDBC_DATABASE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:defaultdb}}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:password}
+  jpa:
+    hibernate:
+      ddl-auto: update # Creates tables automatically in development
+      dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true     # Logs all executed SQL queries (helpful for debugging)
