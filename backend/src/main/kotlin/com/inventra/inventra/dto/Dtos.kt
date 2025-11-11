@@ -84,10 +84,47 @@ data class LoginRequest(
     val password: String
 )
 
+data class RegisterRequest(
+    @field:NotBlank(message = "Username is required")
+    val username: String,
+    @field:NotBlank(message = "Email is required")
+    val email: String,
+    @field:NotBlank(message = "Password is required")
+    val password: String,
+    val firstName: String? = null,
+    val lastName: String? = null,
+    val role: String? = "USER"
+)
+
 data class LoginResponse(
     val token: String,
     val email: String,
+    val username: String,
+    val role: String,
     val message: String = "Login successful"
+)
+
+data class UserDto(
+    val id: Long? = null,
+    val username: String,
+    val email: String,
+    val firstName: String? = null,
+    val lastName: String? = null,
+    val role: String,
+    val enabled: Boolean = true,
+    val accountNonExpired: Boolean = true,
+    val accountNonLocked: Boolean = true,
+    val credentialsNonExpired: Boolean = true,
+    val createdAt: String? = null,
+    val updatedAt: String? = null,
+    val lastLogin: String? = null
+)
+
+data class UpdatePasswordRequest(
+    @field:NotBlank(message = "Current password is required")
+    val currentPassword: String,
+    @field:NotBlank(message = "New password is required")
+    val newPassword: String
 )
 
 data class ApiResponse<T>(

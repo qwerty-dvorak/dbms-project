@@ -1,0 +1,51 @@
+<div class="home-container">
+  <h1>Welcome to Inventra</h1>
+  <p class="subtitle">Your Inventory Management System</p>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-info">
+        <h3>Total Inventory Items</h3>
+        <p class="stat-value">{{ totalInventory }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card warning">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-info">
+        <h3>Low Stock Items</h3>
+        <p class="stat-value">{{ lowStockCount }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-actions">
+    <h2>Quick Actions</h2>
+    <div class="actions-grid">
+      <a routerLink="/dashboard/products" class="action-card">
+        <span class="action-icon">📦</span>
+        <h3>Manage Products</h3>
+        <p>Add, edit, or view products</p>
+      </a>
+
+      <a routerLink="/dashboard/inventory" class="action-card">
+        <span class="action-icon">📊</span>
+        <h3>View Inventory</h3>
+        <p>Check stock levels</p>
+      </a>
+
+      <a routerLink="/dashboard/companies" class="action-card">
+        <span class="action-icon">🏢</span>
+        <h3>Manage Companies</h3>
+        <p>Company information</p>
+      </a>
+
+      <a routerLink="/dashboard/parties" class="action-card">
+        <span class="action-icon">👥</span>
+        <h3>Manage Parties</h3>
+        <p>Customers & Suppliers</p>
+      </a>
+    </div>
+  </div>
+</div>

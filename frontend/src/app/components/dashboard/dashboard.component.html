@@ -1,0 +1,66 @@
+<div class="dashboard-layout">
+  <aside class="sidebar" [class.collapsed]="isSidebarCollapsed">
+    <div class="sidebar-header">
+      <h2 *ngIf="!isSidebarCollapsed">Inventra</h2>
+      <h2 *ngIf="isSidebarCollapsed">I</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard/home" routerLinkActive="active" class="nav-item">
+        <span class="icon">🏠</span>
+        <span class="label" *ngIf="!isSidebarCollapsed">Home</span>
+      </a>
+      
+      <a routerLink="/dashboard/companies" routerLinkActive="active" class="nav-item">
+        <span class="icon">🏢</span>
+        <span class="label" *ngIf="!isSidebarCollapsed">Companies</span>
+      </a>
+      
+      <a routerLink="/dashboard/warehouses" routerLinkActive="active" class="nav-item">
+        <span class="icon">🏭</span>
+        <span class="label" *ngIf="!isSidebarCollapsed">Warehouses</span>
+      </a>
+      
+      <a routerLink="/dashboard/products" routerLinkActive="active" class="nav-item">
+        <span class="icon">📦</span>
+        <span class="label" *ngIf="!isSidebarCollapsed">Products</span>
+      </a>
+      
+      <a routerLink="/dashboard/inventory" routerLinkActive="active" class="nav-item">
+        <span class="icon">📊</span>
+        <span class="label" *ngIf="!isSidebarCollapsed">Inventory</span>
+      </a>
+      
+      <a routerLink="/dashboard/parties" routerLinkActive="active" class="nav-item">
+        <span class="icon">👥</span>
+        <span class="label" *ngIf="!isSidebarCollapsed">Parties</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button (click)="toggleSidebar()" class="toggle-btn">
+        <span *ngIf="!isSidebarCollapsed">◀</span>
+        <span *ngIf="isSidebarCollapsed">▶</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <h1>Inventory Management</h1>
+      </div>
+      <div class="header-right">
+        <div class="user-info">
+          <span class="user-name">{{ user?.username || 'User' }}</span>
+          <span class="user-role">({{ user?.role || 'USER' }})</span>
+        </div>
+        <button (click)="logout()" class="btn-logout">Logout</button>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

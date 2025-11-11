@@ -1,0 +1,78 @@
+<div class="companies-container">
+  <div class="header">
+    <h1>Companies</h1>
+    <button (click)="showForm()" class="btn-primary" *ngIf="!isFormVisible">
+      + Add Company
+    </button>
+  </div>
+
+  <div class="form-card" *ngIf="isFormVisible">
+    <h2>{{ isEditing ? 'Edit Company' : 'Add New Company' }}</h2>
+    <form [formGroup]="companyForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="name">Company Name *</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          placeholder="Enter company name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="address">Address</label>
+        <textarea
+          id="address"
+          formControlName="address"
+          placeholder="Enter address"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="companyForm.invalid">
+          {{ isEditing ? 'Update' : 'Create' }}
+        </button>
+        <button type="button" (click)="hideForm()" class="btn-secondary">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-bar">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="Search companies..."
+      class="search-input"
+    />
+  </div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Address</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let company of filteredCompanies">
+          <td>{{ company.id }}</td>
+          <td>{{ company.name }}</td>
+          <td>{{ company.address || 'N/A' }}</td>
+          <td class="actions">
+            <button (click)="editCompany(company)" class="btn-edit">Edit</button>
+            <button (click)="deleteCompany(company.id!)" class="btn-delete">Delete</button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredCompanies.length === 0">
+          <td colspan="4" class="no-data">No companies found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
