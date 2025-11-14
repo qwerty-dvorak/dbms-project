@@ -39,11 +39,23 @@ export class RegisterComponent {
       
       this.authService.register(this.registerForm.value).subscribe({
         next: (response) => {
-          if (response.success) {
-            this.successMessage = 'Registration successful! Redirecting to login...';
-            setTimeout(() => {
-              this.router.navigate(['/login']);
-            }, 2000);
+          if (response.success && response.data) {
+            // Save token and user info if returned from registration
+            if (response.data.token) {
+              this.authService.saveToken(response.data.token);
+              if (response.data.user) {
+                this.authService.saveUserInfo(response.data.user);
+              }
+              this.successMessage = 'Registration successful! Redirecting to dashboard...';
+              setTimeout(() => {
+                this.router.navigate(['/dashboard']);
+              }, 1500);
+            } else {
+              this.successMessage = 'Registration successful! Redirecting to login...';
+              setTimeout(() => {
+                this.router.navigate(['/login']);
+              }, 2000);
+            }
           } else {
             this.errorMessage = response.message || 'Registration failed';
           }

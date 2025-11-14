@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { Warehouse } from '../models/warehouse.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class WarehouseService {
-  private apiUrl = 'http://localhost:8080/api/warehouses';
+  private apiUrl = `${environment.apiUrl}/warehouses`;
 
   constructor(private http: HttpClient) {}
 

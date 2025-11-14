@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { Party } from '../models/party.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PartyService {
-  private apiUrl = 'http://localhost:8080/api/parties';
+  private apiUrl = `${environment.apiUrl}/parties`;
 
   constructor(private http: HttpClient) {}
 

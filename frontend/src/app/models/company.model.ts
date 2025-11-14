@@ -1,5 +1,6 @@
 export interface Company {
-  id?: number;
+  id?: number | string;
   name: string;
   address?: string;
+  createdAt?: string;
 }

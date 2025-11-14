@@ -1,7 +1,8 @@
 export interface Warehouse {
-  id?: number;
+  id?: number | string;
   name: string;
   location?: string;
   capacity?: string;
-  companyId: number;
+  companyId: number | string;
+  createdAt?: string;
 }

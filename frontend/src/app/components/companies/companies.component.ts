@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { CompanyService } from '../../services/company.service';
@@ -21,7 +21,8 @@ export class CompaniesComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private companyService: CompanyService
+    private companyService: CompanyService,
+    private cdr: ChangeDetectorRef
   ) {
     this.companyForm = this.fb.group({
       name: ['', Validators.required],
@@ -37,10 +38,16 @@ export class CompaniesComponent implements OnInit {
     this.companyService.getAllCompanies().subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.companies = response.data;
+          this.companies = [...response.data];
+          this.cdr.detectChanges();
+        } else {
+          console.warn('No companies data or unsuccessful response');
+          this.companies = [];
         }
       },
-      error: (error) => console.error('Error loading companies:', error)
+      error: (error) => {
+        console.error('Error loading companies:', error);
+      }
     });
   }
 
@@ -88,13 +95,14 @@ export class CompaniesComponent implements OnInit {
   editCompany(company: Company): void {
     this.isFormVisible = true;
     this.isEditing = true;
-    this.editingId = company.id!;
+    this.editingId = typeof company.id === 'string' ? parseInt(company.id) : company.id!;
     this.companyForm.patchValue(company);
   }
 
-  deleteCompany(id: number): void {
+  deleteCompany(id: number | string): void {
     if (confirm('Are you sure you want to delete this company?')) {
-      this.companyService.deleteCompany(id).subscribe({
+      const numericId = typeof id === 'string' ? parseInt(id) : id;
+      this.companyService.deleteCompany(numericId).subscribe({
         next: (response) => {
           if (response.success) {
             this.loadCompanies();
@@ -106,6 +114,7 @@ export class CompaniesComponent implements OnInit {
   }
 
   get filteredCompanies(): Company[] {
+    console.log('filteredCompanies called, companies:', this.companies, 'searchTerm:', this.searchTerm);
     if (!this.searchTerm) {
       return this.companies;
     }

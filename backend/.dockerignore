@@ -1,9 +1,0 @@
-build
-.gradle
-/.gradle
-/.idea
-.git
-**/node_modules
-**/target
-**/*.log
-docker/postgres/initdb/schema.sql

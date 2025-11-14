@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PartyService } from '../../services/party.service';
@@ -90,14 +90,24 @@ import { Party } from '../../models/party.model';
 export class PartiesComponent implements OnInit {
   parties: Party[] = [];
 
-  constructor(private partyService: PartyService) {}
+  constructor(
+    private partyService: PartyService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.partyService.getAllParties().subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.parties = response.data;
+          this.parties = [...response.data];
+          this.cdr.detectChanges();
+        } else {
+          this.parties = [];
         }
+      },
+      error: (error) => {
+        console.error('Error loading parties:', error);
+        this.parties = [];
       }
     });
   }

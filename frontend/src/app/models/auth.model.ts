@@ -12,6 +12,12 @@ export interface RegisterRequest {
   role?: string;
 }
 
+export interface RegisterResponse {
+  token: string;
+  user: User;
+  message: string;
+}
+
 export interface LoginResponse {
   token: string;
   email: string;

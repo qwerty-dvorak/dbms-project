@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { ProductService } from '../../services/product.service';
@@ -21,7 +21,8 @@ export class ProductsComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private productService: ProductService
+    private productService: ProductService,
+    private cdr: ChangeDetectorRef
   ) {
     this.productForm = this.fb.group({
       sku: ['', Validators.required],
@@ -41,10 +42,16 @@ export class ProductsComponent implements OnInit {
     this.productService.getAllProducts().subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.products = response.data;
+          this.products = [...response.data];
+          this.cdr.detectChanges();
+        } else {
+          this.products = [];
         }
       },
-      error: (error) => console.error('Error loading products:', error)
+      error: (error) => {
+        console.error('Error loading products:', error);
+        this.products = [];
+      }
     });
   }
 
@@ -92,13 +99,14 @@ export class ProductsComponent implements OnInit {
   editProduct(product: Product): void {
     this.isFormVisible = true;
     this.isEditing = true;
-    this.editingId = product.id!;
+    this.editingId = typeof product.id === 'string' ? parseInt(product.id) : product.id!;
     this.productForm.patchValue(product);
   }
 
-  deleteProduct(id: number): void {
+  deleteProduct(id: number | string): void {
     if (confirm('Are you sure you want to delete this product?')) {
-      this.productService.deleteProduct(id).subscribe({
+      const numericId = typeof id === 'string' ? parseInt(id) : id;
+      this.productService.deleteProduct(numericId).subscribe({
         next: (response) => {
           if (response.success) {
             this.loadProducts();

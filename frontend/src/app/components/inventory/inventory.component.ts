@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InventoryService } from '../../services/inventory.service';
@@ -13,7 +13,7 @@ import { Inventory } from '../../models/inventory.model';
       <div class="header">
         <h1>Inventory</h1>
         <button (click)="showLowStock()" class="btn-warning">
-          ⚠️ Low Stock Items
+          {{ showingLowStock ? '📊 Show All Items' : '⚠️ Low Stock Items' }}
         </button>
       </div>
       
@@ -21,27 +21,29 @@ import { Inventory } from '../../models/inventory.model';
         <table class="data-table">
           <thead>
             <tr>
-              <th>Product ID</th>
+              <th>Product SKU</th>
               <th>Product Name</th>
               <th>Warehouse ID</th>
-              <th>Warehouse Name</th>
               <th>Quantity</th>
+              <th>Reorder Level</th>
+              <th>Last Updated</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let item of displayedItems">
-              <td>{{ item.productId }}</td>
+              <td>{{ item.productSku || 'N/A' }}</td>
               <td>{{ item.productName || 'N/A' }}</td>
               <td>{{ item.warehouseId }}</td>
-              <td>{{ item.warehouseName || 'N/A' }}</td>
               <td>
-                <span [class.low-stock]="item.quantity < 10">
+                <span [class.low-stock]="isLowStock(item)">
                   {{ item.quantity }}
                 </span>
               </td>
+              <td>{{ item.reorderLevel || 'N/A' }}</td>
+              <td>{{ formatDate(item.lastUpdated) }}</td>
             </tr>
             <tr *ngIf="displayedItems.length === 0">
-              <td colspan="5" class="no-data">No inventory items found</td>
+              <td colspan="6" class="no-data">No inventory items found</td>
             </tr>
           </tbody>
         </table>
@@ -116,7 +118,10 @@ export class InventoryComponent implements OnInit {
   displayedItems: Inventory[] = [];
   showingLowStock = false;
 
-  constructor(private inventoryService: InventoryService) {}
+  constructor(
+    private inventoryService: InventoryService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadInventory();
@@ -125,10 +130,21 @@ export class InventoryComponent implements OnInit {
   loadInventory(): void {
     this.inventoryService.getAllInventory().subscribe({
       next: (response) => {
+        console.log('Inventory API response:', response);
         if (response.success && response.data) {
-          this.allInventory = response.data;
-          this.displayedItems = this.allInventory;
+          this.allInventory = [...response.data];
+          this.displayedItems = [...this.allInventory];
+          this.cdr.detectChanges();
+          console.log('Inventory loaded:', this.allInventory);
+        } else {
+          this.allInventory = [];
+          this.displayedItems = [];
         }
+      },
+      error: (error) => {
+        console.error('Error loading inventory:', error);
+        this.allInventory = [];
+        this.displayedItems = [];
       }
     });
   }
@@ -138,14 +154,28 @@ export class InventoryComponent implements OnInit {
       this.inventoryService.getLowStockItems().subscribe({
         next: (response) => {
           if (response.success && response.data) {
-            this.displayedItems = response.data;
+            this.displayedItems = [...response.data];
             this.showingLowStock = true;
+            this.cdr.detectChanges();
           }
+        },
+        error: (error) => {
+          console.error('Error loading low stock items:', error);
         }
       });
     } else {
-      this.displayedItems = this.allInventory;
+      this.displayedItems = [...this.allInventory];
       this.showingLowStock = false;
+      this.cdr.detectChanges();
     }
+  }
+
+  isLowStock(item: Inventory): boolean {
+    return item.reorderLevel ? item.quantity <= item.reorderLevel : false;
+  }
+
+  formatDate(date: string | undefined): string {
+    if (!date) return 'N/A';
+    return new Date(date).toLocaleDateString();
   }
 }

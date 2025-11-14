@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { WarehouseService } from '../../services/warehouse.service';
@@ -81,14 +81,24 @@ import { Warehouse } from '../../models/warehouse.model';
 export class WarehousesComponent implements OnInit {
   warehouses: Warehouse[] = [];
 
-  constructor(private warehouseService: WarehouseService) {}
+  constructor(
+    private warehouseService: WarehouseService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.warehouseService.getAllWarehouses().subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.warehouses = response.data;
+          this.warehouses = [...response.data];
+          this.cdr.detectChanges();
+        } else {
+          this.warehouses = [];
         }
+      },
+      error: (error) => {
+        console.error('Error loading warehouses:', error);
+        this.warehouses = [];
       }
     });
   }
